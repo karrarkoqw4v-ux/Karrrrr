@@ -1,0 +1,44 @@
+name: Build karii Voi APK
+
+on:
+  push:
+    branches: [ccr-ce495802-xqkwag, main]
+    paths: ['kariivoi/**', '.github/workflows/kariivoi-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kariivoi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build karii Voi APK
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk KariiVoi.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KariiVoi-apk
+          path: kariivoi/KariiVoi.apk
+      - name: Publish APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=kariivoi-apk-latest
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "${{ github.sha }}" --title "karii Voi - أحدث نسخة" --notes "نسخة تجريبية"
+          fi
+          gh release upload "$TAG" KariiVoi.apk --clobber
+          gh release edit "$TAG" --notes "نسخة أولية من تطبيق karii Voi (واجهة Compose + تسجيل دخول محلي Room). applicationId ثابت com.kariivoi.app وموقّع دائماً بنفس المفتاح، فكل نسخة جديدة تُحدّث فوق القديمة بدون حذف. أندرويد 7.0 فما فوق. Commit: ${{ github.sha }}"

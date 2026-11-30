@@ -5,12 +5,19 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+val KariiInk = Color(0xFF050407)
+val KariiPurple = Color(0xFFC000F2)
+val KariiHeaderPurple = Color(0xFF45105C)
+val KariiMuted = Color(0xFFB9B4BF)
+
 private val KariiColors = darkColorScheme(
-    primary = Color(0xFF9B83FF), onPrimary = Color(0xFF160D32),
-    secondary = Color(0xFF61C7F2), background = Color(0xFF090A10),
-    surface = Color(0xFF12141D), surfaceVariant = Color(0xFF202331),
-    onBackground = Color(0xFFF4F3FA), onSurface = Color(0xFFF4F3FA),
-    onSurfaceVariant = Color(0xFFA5A8B8), outline = Color(0xFF343747)
+    primary = KariiPurple,
+    onPrimary = Color.White,
+    background = KariiInk,
+    surface = Color(0xFF17131B),
+    onBackground = Color.White,
+    onSurface = Color.White,
+    onSurfaceVariant = KariiMuted
 )
 
 @Composable fun KariiTheme(content: @Composable () -> Unit) {

@@ -106,7 +106,14 @@ private fun AuthGateScreen(authRepository: AuthRepository, onAuthenticated: (Use
                     error = null
                     loading = true
                     scope.launch {
-                        val result = if (isLogin) authRepository.login(email, password) else authRepository.register(name, username, email, password)
+                        val result: Result<UserEntity> = if (isLogin) {
+                            authRepository.login(email, password)
+                        } else {
+                            authRepository.register(name, username, email, password).fold(
+                                onSuccess = { authRepository.login(email, password) },
+                                onFailure = { Result.failure(it) }
+                            )
+                        }
                         loading = false
                         result.onSuccess { onAuthenticated(it) }
                         result.onFailure { error = it.message ?: "حدث خطأ غير متوقع" }
